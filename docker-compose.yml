@@ -1,0 +1,21 @@
+version: "3.8"
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    image: flask-hello-app:local
+    restart: unless-stopped
+    expose:
+      - "5000"
+
+  nginx:
+    image: nginx:1.25-alpine
+    ports:
+      - "5000:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - app
+    restart: unless-stopped
